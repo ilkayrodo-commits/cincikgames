@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Cincik Tıkla</string>
+    <string name="a11y_desc">Cincik Tıkla, ekrana yerleştirdiğin 3 hedefe sırayla otomatik dokunmak için bu izni kullanır. Ekran içeriğini okumaz, hiçbir veri toplamaz ve göndermez.</string>
+</resources>

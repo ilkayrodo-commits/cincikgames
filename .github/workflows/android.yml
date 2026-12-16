@@ -34,12 +34,14 @@ jobs:
           gradle --no-daemon :app:assembleDebug
           (cd wallpapers && gradle --no-daemon :app:assembleDebug)
           (cd buddy && gradle --no-daemon :app:assembleDebug)
+          (cd clicker && gradle --no-daemon :app:assembleDebug)
 
       - name: Rename APKs
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk CincikNot.apk
           cp wallpapers/app/build/outputs/apk/debug/app-debug.apk CincikDuvar.apk
           cp buddy/app/build/outputs/apk/debug/app-debug.apk MinikGezgin.apk
+          cp clicker/app/build/outputs/apk/debug/app-debug.apk CincikTikla.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -48,6 +50,7 @@ jobs:
             CincikNot.apk
             CincikDuvar.apk
             MinikGezgin.apk
+            CincikTikla.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -60,8 +63,10 @@ jobs:
             - **CincikDuvar.apk**: 10 hareketli duvar kağıdı
             - **CincikNot.apk**: el yazısı / ses ile not
             - **MinikGezgin.apk**: ekranda gezen piksel karakter
+            - **CincikTikla.apk**: 3 hedefli otomatik tıklayıcı
             Commit: ${{ github.sha }}
           files: |
             CincikNot.apk
             CincikDuvar.apk
             MinikGezgin.apk
+            CincikTikla.apk

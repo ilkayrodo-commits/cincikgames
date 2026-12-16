@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.Tikla" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">#3D7DFF</item>
+        <item name="colorAccent">#3D7DFF</item>
+        <item name="android:windowBackground">#12141A</item>
+        <item name="android:statusBarColor">#12141A</item>
+        <item name="android:navigationBarColor">#12141A</item>
+    </style>
+</resources>

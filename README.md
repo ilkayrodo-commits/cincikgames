@@ -58,3 +58,12 @@ Ekranda keyfine göre dolaşan turuncu piksel karakter (Claude Code'un yürüyen
 - **🌪 Kaos:** Ekrana domates ve yumurta fırlatır, sprey boyayla çizer, camı çatlatır; sonra sünger ile siler. Ekrandaki hiçbir şeye gerçekten dokunmaz; dokununca hemen temizliğe geçer.
 - "Diğer uygulamaların üzerinde göster" izni gerekir (ilk açılışta yönlendirir). Ekran kapanınca durur.
 - Kareler `app/src/main/assets/sprites.txt` dosyasında (16 sütun, metin olarak); `tools/sprite_preview.py` ile önizlenir.
+
+---
+
+# Cincik Tıkla (`clicker/`)
+
+3 hedefli otomatik tıklayıcı: hedefler sürükle-bırak ile yerleştirilir; ▶ ile 1 → 2 → 3 sırasıyla saniyede bir
+tıklar (tam tur 3 sn), ⏸ ile durana kadar sonsuz döngü. Tıklamalar erişilebilirlik servisinin hareket gönderme
+özelliğiyle yapılır (`ClickService.kt`); çalışırken hedefler dokunmayı alttaki uygulamaya geçirir.
+Zamanlama başlangıca göre hesaplanır, gecikme birikmez (`ClickPlan.kt`, testli).
