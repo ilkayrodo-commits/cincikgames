@@ -26,11 +26,29 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Gerçek imza: anahtar dosyası ve şifresi depoda DEĞİL; CI'da GitHub gizli
+        // değişkenlerinden gelir (CINCIK_RELEASE_KEYSTORE yolu, CINCIK_RELEASE_PASSWORD).
+        // İkisi de yoksa imzalı sürüm derlenmez.
+        val ks = System.getenv("CINCIK_RELEASE_KEYSTORE")?.takeIf { it.isNotEmpty() }
+        val pw = System.getenv("CINCIK_RELEASE_PASSWORD")?.takeIf { it.isNotEmpty() }
+        if (ks != null && pw != null) {
+            create("release") {
+                storeFile = file(ks)
+                storeType = "PKCS12"
+                storePassword = pw
+                keyAlias = "cincik"
+                keyPassword = pw
+            }
+        }
     }
 
     buildTypes {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
+        }
+        getByName("release") {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

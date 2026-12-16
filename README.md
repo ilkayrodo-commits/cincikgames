@@ -67,3 +67,13 @@ Ekranda keyfine göre dolaşan turuncu piksel karakter (Claude Code'un yürüyen
 tıklar (tam tur 3 sn), ⏸ ile durana kadar sonsuz döngü. Tıklamalar erişilebilirlik servisinin hareket gönderme
 özelliğiyle yapılır (`ClickService.kt`); çalışırken hedefler dokunmayı alttaki uygulamaya geçirir.
 Zamanlama başlangıca göre hesaplanır, gecikme birikmez (`ClickPlan.kt`, testli).
+
+---
+
+## İmza
+
+İndirme linklerindeki APK'lar `CN=Cincik Games` anahtarıyla imzalanır
+(sertifika SHA-256: `12:2D:95:8F:19:D6:F1:B6:B2:8E:6A:09:C2:78:F5:F4:01:D2:F2:10:7B:09:21:00:97:9C:0A:00:97:4E:9D:69`).
+Anahtar dosyası depoda tutulmaz. CI, GitHub Actions gizli değişkenlerinden (`CINCIK_RELEASE_KEYSTORE_B64`,
+`CINCIK_RELEASE_PASSWORD`) imzalı sürüm derler; bunlar yoksa yeni sürüm yayınlamaz.
+Yerel geliştirme derlemeleri (`assembleDebug`) test anahtarıyla imzalanmaya devam eder.

@@ -11,6 +11,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Gerçek imza (Settings → Secrets and variables → Actions):
+      #   CINCIK_RELEASE_KEYSTORE_B64: anahtar dosyasının base64 hali
+      #   CINCIK_RELEASE_PASSWORD:     anahtarın şifresi
+      CINCIK_RELEASE_KEYSTORE_B64: ${{ secrets.CINCIK_RELEASE_KEYSTORE_B64 }}
+      CINCIK_RELEASE_PASSWORD: ${{ secrets.CINCIK_RELEASE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -23,27 +29,38 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
-      - name: Restore signing key
+      - name: Restore debug key (unit tests)
         run: base64 -d app/debug.keystore.b64 > app/debug.keystore
 
       - name: Test
         run: gradle --no-daemon :app:testDebugUnitTest
 
-      - name: Build APKs
+      - name: Check signing secret
+        id: sign
         run: |
-          gradle --no-daemon :app:assembleDebug
-          (cd wallpapers && gradle --no-daemon :app:assembleDebug)
-          (cd buddy && gradle --no-daemon :app:assembleDebug)
-          (cd clicker && gradle --no-daemon :app:assembleDebug)
+          if [ -n "$CINCIK_RELEASE_PASSWORD" ] && [ -n "$CINCIK_RELEASE_KEYSTORE_B64" ]; then
+            printf '%s' "$CINCIK_RELEASE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/cincik-release.p12"
+            echo "CINCIK_RELEASE_KEYSTORE=$RUNNER_TEMP/cincik-release.p12" >> "$GITHUB_ENV"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::İmza gizli değişkenleri (CINCIK_RELEASE_KEYSTORE_B64, CINCIK_RELEASE_PASSWORD) yok: imzalı APK derlenmedi, yeni sürüm yayınlanmadı."
+          fi
 
-      - name: Rename APKs
+      - name: Build signed APKs
+        if: steps.sign.outputs.ok == 'true'
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk CincikNot.apk
-          cp wallpapers/app/build/outputs/apk/debug/app-debug.apk CincikDuvar.apk
-          cp buddy/app/build/outputs/apk/debug/app-debug.apk MinikGezgin.apk
-          cp clicker/app/build/outputs/apk/debug/app-debug.apk CincikTikla.apk
+          gradle --no-daemon :app:assembleRelease
+          (cd wallpapers && gradle --no-daemon :app:assembleRelease)
+          (cd buddy && gradle --no-daemon :app:assembleRelease)
+          (cd clicker && gradle --no-daemon :app:assembleRelease)
+          cp app/build/outputs/apk/release/app-release.apk CincikNot.apk
+          cp wallpapers/app/build/outputs/apk/release/app-release.apk CincikDuvar.apk
+          cp buddy/app/build/outputs/apk/release/app-release.apk MinikGezgin.apk
+          cp clicker/app/build/outputs/apk/release/app-release.apk CincikTikla.apk
 
       - uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.ok == 'true'
         with:
           name: apks
           path: |
@@ -53,6 +70,7 @@ jobs:
             CincikTikla.apk
 
       - name: Publish release
+        if: steps.sign.outputs.ok == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
@@ -64,6 +82,7 @@ jobs:
             - **CincikNot.apk**: el yazısı / ses ile not
             - **MinikGezgin.apk**: ekranda gezen piksel karakter
             - **CincikTikla.apk**: 3 hedefli otomatik tıklayıcı
+            İmza: CN=Cincik Games (SHA-256 12:2D:95:8F:…:9D:69)
             Commit: ${{ github.sha }}
           files: |
             CincikNot.apk
